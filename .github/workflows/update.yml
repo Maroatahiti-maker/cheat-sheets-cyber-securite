@@ -1,0 +1,42 @@
+name: Mise à jour quotidienne
+
+on:
+  schedule:
+    # 15h05 plutôt que 15h00 : GitHub retarde ou abandonne plus de tâches à l'heure pile.
+    - cron: "5 15 * * *"
+      timezone: "Pacific/Tahiti"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Épinglé par empreinte : une étiquette piratée ne peut pas changer le code exécuté.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Récupérer les fiches OWASP
+        run: |
+          git clone --quiet --depth 1 --filter=blob:none --sparse https://github.com/OWASP/CheatSheetSeries "$RUNNER_TEMP/owasp"
+          git -C "$RUNNER_TEMP/owasp" sparse-checkout set cheatsheets
+
+      - name: Contrôler et générer
+        run: python3 -I scripts/build.py "$RUNNER_TEMP/owasp"
+
+      - name: Publier s'il y a du nouveau
+        run: |
+          git add README.md cheatsheets
+          if git diff --cached --quiet; then
+            echo "Aucun changement."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -m "Mise à jour des fiches ($(TZ=Pacific/Tahiti date +%F))"
+          git push
