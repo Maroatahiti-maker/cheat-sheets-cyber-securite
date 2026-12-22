@@ -1,0 +1,20 @@
+# Liste blanche : tout est ignoré, sauf ce qui est explicitement autorisé ci-dessous.
+# Un fichier ajouté par erreur (.env, .DS_Store, notes Obsidian, journaux…) ne part donc pas.
+*
+
+!.gitignore
+!README.md
+!LICENSE.md
+
+!.github/
+!.github/workflows/
+!.github/workflows/update.yml
+
+!scripts/
+!scripts/build.py
+!scripts/README.template.md
+!scripts/themes.json
+
+!cheatsheets/
+!cheatsheets/*/
+!cheatsheets/*/*.md
