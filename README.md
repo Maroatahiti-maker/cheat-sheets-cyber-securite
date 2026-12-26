@@ -1,7 +1,7 @@
 <!-- README.md est généré : modifier scripts/README.template.md -->
 # Cheat sheets cybersécurité
 
-145 fiches pratiques de sécurité, classées par thème et mises à jour automatiquement chaque jour vers 15h (heure de Tahiti). Les fiches sont en anglais.
+146 fiches pratiques de sécurité, classées par thème et mises à jour automatiquement chaque jour vers 15h (heure de Tahiti). Les fiches sont en anglais.
 
 Elles viennent toutes de l'[OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/), le projet de référence de la fondation OWASP. Ce dépôt les range et les tient à jour ; il n'est ni affilié à OWASP, ni approuvé par OWASP.
 
@@ -209,6 +209,10 @@ Elles viennent toutes de l'[OWASP Cheat Sheet Series](https://cheatsheetseries.o
 - [React Security](cheatsheets/language-framework/react-security.md)
 - [Ruby on Rails](cheatsheets/language-framework/ruby-on-rails.md)
 - [Symfony](cheatsheets/language-framework/symfony.md)
+
+### Divers
+
+- [Observability and Telemetry Pipeline Security](cheatsheets/divers/observability-and-telemetry-pipeline-security.md)
 
 ## Licence
 
