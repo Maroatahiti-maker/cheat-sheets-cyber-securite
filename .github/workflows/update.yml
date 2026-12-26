@@ -6,6 +6,11 @@ on:
     - cron: "5 15 * * *"
       timezone: "Pacific/Tahiti"
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Accepter un changement massif, après l'avoir vérifié chez OWASP"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -26,10 +31,18 @@ jobs:
           git clone --quiet --depth 1 --filter=blob:none --sparse https://github.com/OWASP/CheatSheetSeries "$RUNNER_TEMP/owasp"
           git -C "$RUNNER_TEMP/owasp" sparse-checkout set cheatsheets
 
+      # S'arrête sans rien publier si trop de fiches changent d'un coup : les fiches en ligne
+      # restent alors telles quelles, jusqu'à un lancement manuel avec la case « force ».
       - name: Contrôler et générer
-        run: python3 -I scripts/build.py "$RUNNER_TEMP/owasp"
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          if [ "$FORCE" = "true" ]; then set -- --force; fi
+          python3 -I scripts/build.py "$RUNNER_TEMP/owasp" "$@"
 
       - name: Publier s'il y a du nouveau
+        env:
+          FORCE: ${{ inputs.force }}
         run: |
           git add README.md cheatsheets
           if git diff --cached --quiet; then
@@ -38,5 +51,16 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit --quiet -m "Mise à jour des fiches ($(TZ=Pacific/Tahiti date +%F))"
+          # Le message dit d'où vient la mise à jour et quelles fiches elle touche.
+          {
+            echo "Mise à jour des fiches ($(TZ=Pacific/Tahiti date +%F))"
+            echo
+            echo "Source : OWASP/CheatSheetSeries@$(git -C "$RUNNER_TEMP/owasp" rev-parse HEAD)"
+            if [ "$FORCE" = "true" ]; then echo "Lancée à la main avec la case « force »."; fi
+            echo
+            git diff --cached --no-renames --name-status -- cheatsheets | awk -F'\t' '
+              BEGIN { label["A"] = "Ajoutée"; label["M"] = "Modifiée"; label["D"] = "Retirée" }
+              { sub(/^cheatsheets\//, "", $2); print "- " label[$1] " : " $2 }'
+          } > "$RUNNER_TEMP/message"
+          git commit --quiet -F "$RUNNER_TEMP/message"
           git push
